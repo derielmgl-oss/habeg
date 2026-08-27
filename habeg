@@ -1,0 +1,112 @@
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+
+-- Membuat ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "CustomFlipGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- Membuat Tombol "Arpa" yang bisa digeser
+local flipButton = Instance.new("ImageButton")
+flipButton.Name = "FlipButton"
+flipButton.Size = UDim2.new(0, 65, 0, 65)
+flipButton.Position = UDim2.new(1, -150, 1, -105)
+flipButton.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+flipButton.BackgroundTransparency = 0.3
+flipButton.BorderSizePixel = 0
+flipButton.Draggable = true
+flipButton.Active = true
+flipButton.Parent = screenGui
+
+-- Bentuk Lingkaran
+local uiCorner = Instance.new("UICorner")
+uiCorner.CornerRadius = UDim.new(1, 0)
+uiCorner.Parent = flipButton
+
+-- Garis Pinggir
+local uiStroke = Instance.new("UIStroke")
+uiStroke.Color = Color3.fromRGB(120, 120, 120)
+uiStroke.Thickness = 2.5
+uiStroke.Parent = flipButton
+
+-- Teks "Arpa"
+local textLabel = Instance.new("TextLabel")
+textLabel.Size = UDim2.new(1, 0, 1, 0)
+textLabel.BackgroundTransparency = 1
+textLabel.Text = "Arpa"
+textLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
+textLabel.TextScaled = true
+textLabel.Font = Enum.Font.SourceSansBold
+textLabel.Parent = flipButton
+
+--------------------------------------------------
+-- TOMBOL LOCK / UNLOCK
+--------------------------------------------------
+
+local lockButton = Instance.new("TextButton")
+lockButton.Name = "LockButton"
+lockButton.Size = UDim2.new(0, 55, 0, 35)
+lockButton.Position = UDim2.new(1, -145, 1, -145)
+lockButton.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+lockButton.BackgroundTransparency = 0.15
+lockButton.BorderSizePixel = 0
+lockButton.Text = "🔓"
+lockButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+lockButton.TextScaled = true
+lockButton.Font = Enum.Font.SourceSansBold
+lockButton.Active = true
+lockButton.Draggable = true
+lockButton.Parent = screenGui
+
+local lockCorner = Instance.new("UICorner")
+lockCorner.CornerRadius = UDim.new(0, 10)
+lockCorner.Parent = lockButton
+
+local lockStroke = Instance.new("UIStroke")
+lockStroke.Color = Color3.fromRGB(120, 120, 120)
+lockStroke.Thickness = 2
+lockStroke.Parent = lockButton
+
+--------------------------------------------------
+-- STATUS LOCK
+--------------------------------------------------
+
+local locked = false
+
+lockButton.Activated:Connect(function()
+	locked = not locked
+
+	if locked then
+		-- Kunci tombol Arpa
+		flipButton.Draggable = false
+		lockButton.Text = "🔒"
+		lockButton.BackgroundColor3 = Color3.fromRGB(80, 35, 35)
+	else
+		-- Buka tombol Arpa
+		flipButton.Draggable = true
+		lockButton.Text = "🔓"
+		lockButton.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+	end
+end)
+
+--------------------------------------------------
+-- FUNGSI MUTER 180° + MELOMPAT
+--------------------------------------------------
+
+local function flipAndJump()
+	local character = player.Character or player.CharacterAdded:Wait()
+	local hrp = character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+
+	if hrp then
+		hrp.CFrame = hrp.CFrame * CFrame.Angles(0, math.rad(180), 0)
+	end
+
+	if humanoid then
+		humanoid.Jump = true
+	end
+end
+
+flipButton.Activated:Connect(flipAndJump)
